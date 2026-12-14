@@ -419,8 +419,16 @@ def expand_function_forward(ctx, x, shape):
 # Step 32 - expand_function_backward (not yet solved)
 # TODO: implement
 
-# Step 33 - permute_function_forward_backward (not yet solved)
-# TODO: implement
+# Step 33 - permute_function_forward_backward
+def permute_function_forward_backward():
+    # TODO: return (forward, backward); forward reorders axes, backward inverts the order
+    def forward(ctx, x, order):
+        ctx.order = order
+        return x.permute(order)
+    def backward(ctx, grad_output):
+        inv_order = argsort(ctx.order)
+        return grad_output.permute(inv_order)
+    return forward, backward
 
 # Step 34 - Tensor (not yet solved)
 # TODO: implement
