@@ -416,8 +416,22 @@ def expand_function_forward(ctx, x, shape):
     ctx.input_shape = x.shape
     return x.expand(shape)
 
-# Step 32 - expand_function_backward (not yet solved)
-# TODO: implement
+# Step 32 - expand_function_backward
+def expand_function_backward(ctx, grad_output):
+    # TODO: Sum grad_output over the broadcast axes back to ctx.input_shape...
+    input_shape = ctx.input_shape
+    pad_len = len(grad_output.shape) - len(input_shape)
+    padded_shape = (1,) * pad_len + input_shape
+    axes = []
+    for i in range(len(padded_shape)):
+        if padded_shape[i] == 1 and grad_output.shape[i] > 1:
+            axes.append(i)
+    axes_to_sum = tuple(axes)
+    if axes_to_sum:
+        grad = grad_output.r(ReduceOps.SUM, axes_to_sum)
+    else:
+        grad = grad_output
+    return grad.reshape(input_shape)
 
 # Step 33 - permute_function_forward_backward
 def permute_function_forward_backward():
