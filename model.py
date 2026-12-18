@@ -480,8 +480,13 @@ class Tensor:
     def numpy(self):
         return self.lazydata._np
 
-# Step 35 - tensor_from_data (not yet solved)
-# TODO: implement
+# Step 35 - tensor_from_data
+def tensor_from_data(data, requires_grad=False):
+    # TODO: wrap a number, list, or numpy array in a LazyBuffer held by a Tensor
+    if isinstance(data, LazyBuffer):
+        return Tensor(data, requires_grad=requires_grad)
+    arr = np.array(data, dtype = np.float32)
+    return Tensor(LazyBuffer(arr), requires_grad=requires_grad)
 
 # Step 36 - tensor_creation_helpers (not yet solved)
 # TODO: implement
