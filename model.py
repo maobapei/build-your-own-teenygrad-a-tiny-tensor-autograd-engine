@@ -499,8 +499,15 @@ def tensor_creation_helpers():
         return Tensor(LazyBuffer.const(value, shape))
     return (zeros_fn, ones_fn, full_fn)
 
-# Step 37 - tensor_randn (not yet solved)
-# TODO: implement
+# Step 37 - tensor_randn
+def tensor_randn(shape, seed=None, requires_grad=False):
+    # TODO: Create a Tensor of standard-normal samples for the given shape.
+    u1 = rand(shape, seed = seed)
+    u2 = rand(shape, seed = None if seed is None else seed + 1)
+    a1 = np.clip(u1._np, 1e-7, 1.0)
+    a2 = u2._np
+    z = np.sqrt((-2) * np.log(a1)) * np.cos(2.0 * np.pi * a2)
+    return Tensor(LazyBuffer(z.astype(np.float32)), requires_grad = requires_grad)
 
 # Step 38 - build_topological_order (not yet solved)
 # TODO: implement
