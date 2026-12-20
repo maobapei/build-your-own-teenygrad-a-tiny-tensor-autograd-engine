@@ -446,7 +446,7 @@ def permute_function_forward_backward():
 
 # Step 34 - Tensor
 class Tensor:
-    def __init__(self, data, requires_grad=False):
+    def __init__(self, data, requires_grad=False, _ctx=None):
         # TODO: wrap data in a LazyBuffer and store grad/ctx bookkeeping
         if isinstance(data, LazyBuffer):
             self.lazydata = data
@@ -454,7 +454,7 @@ class Tensor:
             self.lazydata = LazyBuffer(np.array(data, dtype = np.float32))
         self.requires_grad = requires_grad
         self.grad = None
-        self._ctx = None
+        self._ctx = _ctx
     # Khai báo thuộc tính 'data' ở chế độ đọc (đường tắt để gọi t.data)
     @property
     # Hàm chạy khi viết lệnh x = t.data
@@ -509,8 +509,21 @@ def tensor_randn(shape, seed=None, requires_grad=False):
     z = np.sqrt((-2) * np.log(a1)) * np.cos(2.0 * np.pi * a2)
     return Tensor(LazyBuffer(z.astype(np.float32)), requires_grad = requires_grad)
 
-# Step 38 - build_topological_order (not yet solved)
-# TODO: implement
+# Step 38 - build_topological_order
+def build_topological_order(tensor):
+    # TODO: DFS over each node's _ctx.parents, append a node after its parents
+    topo = []
+    visited = set()
+
+    def build_topo(node):
+        if node not in visited:
+            visited.append(node)
+            if node._ctx is not None and hasattr(node._ctx, 'parents'):
+                for parent in node._ctx.parents:
+                    build_topo(parent)
+            topo.append(node)
+    build_topo(tensor)
+    return topo
 
 # Step 39 - tensor_backward (not yet solved)
 # TODO: implement
