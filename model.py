@@ -517,7 +517,7 @@ def build_topological_order(tensor):
 
     def build_topo(node):
         if node not in visited:
-            visited.append(node)
+            visited.add(node)
             if node._ctx is not None and hasattr(node._ctx, 'parents'):
                 for parent in node._ctx.parents:
                     build_topo(parent)
