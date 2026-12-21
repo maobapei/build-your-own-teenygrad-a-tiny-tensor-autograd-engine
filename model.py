@@ -525,8 +525,30 @@ def build_topological_order(tensor):
     build_topo(tensor)
     return topo
 
-# Step 39 - tensor_backward (not yet solved)
-# TODO: implement
+# Step 39 - tensor_backward
+def tensor_backward(tensor):
+    # TODO: seed root grad with ones, run each backward in reverse topo order
+    
+    # BƯỚC 1: Gieo mầm đạo hàm cho node gốc
+    tensor.grad = Tensor(LazyBuffer(np.ones(tensor.shape, dtype=np.float32)))
+
+    # BƯỚC 2: Xếp hàng từ con cuối cùng ngược về cha gốc
+    for t in reversed(build_topological_order(tensor)):
+        if t._ctx is None:
+            continue
+
+        # BƯỚC 3: Gọi công thức đạo hàm ngược của phép toán đã tạo ra t
+        grads = t._ctx.backward(t.grad.lazydata)
+        if not isinstance(grads, (tuple, list)):
+            grads = (grads,)
+
+        # BƯỚC 4: Chia đạo hàm về cho từng parent (nếu cần)
+        for parent, grad in zip(t._ctx.parents, grads):
+            if grad is not None and parent.requires_grad:
+                if parent.grad is None:
+                    parent.grad = Tensor(grad)
+                else:
+                    parent.grad = Tensor(LazyBuffer(parent.grad.lazydata._np + grad._np))
 
 # Step 40 - bind_unary_tensor_methods (not yet solved)
 # TODO: implement
