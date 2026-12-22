@@ -564,19 +564,24 @@ def bind_unary_tensor_methods():
 
 # Step 41 - broadcasted
 def broadcasted(x, y):
-    # TODO: align two tensors to one common shape so an elementwise op can run
-    # Tìm shape chung giữa 2 Tensor 
     target_shape = np.broadcast_shapes(x.shape, y.shape)
+
+    class Expand(Function):
+        forward = expand_function_forward
+        backward = expand_function_backward
+
     if x.shape != target_shape:
         pad = len(target_shape) - len(x.shape)
         if pad > 0:
-            x = x.reshape((1,) * pad + x.shape)
-        x = x.expand(target_shape)
+            x = Reshape.apply(x, shape=(1,) * pad + x.shape)
+        x = Expand.apply(x, shape=target_shape)
+
     if y.shape != target_shape:
         pad = len(target_shape) - len(y.shape)
         if pad > 0:
-            y = y.reshape((1,) * pad + y.shape)
-        y = y.expand(target_shape)
+            y = Reshape.apply(y, shape=(1,) * pad + y.shape)
+        y = Expand.apply(y, shape=target_shape)
+
     return x, y
 
 # Step 42 - bind_binary_tensor_methods
@@ -592,6 +597,7 @@ def bind_binary_tensor_methods():
         a, b = broadcasted(self, x)
         return Mul.apply(a,b)
     def div(self, x):
+        a, b = broadcasted(self, x)
         return Div.apply(a,b)
     
     Tensor.add = Tensor.__add__ = add
