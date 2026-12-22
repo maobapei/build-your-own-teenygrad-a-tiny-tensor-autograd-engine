@@ -562,14 +562,59 @@ def bind_unary_tensor_methods():
         'sigmoid': lambda t: Sigmoid.apply(t),
     }
 
-# Step 41 - broadcasted (not yet solved)
-# TODO: implement
+# Step 41 - broadcasted
+def broadcasted(x, y):
+    # TODO: align two tensors to one common shape so an elementwise op can run
+    # Tìm shape chung giữa 2 Tensor 
+    target_shape = np.broadcast_shapes(x.shape, y.shape)
+    if x.shape != target_shape:
+        pad = len(target_shape) - len(x.shape)
+        if pad > 0:
+            x = x.reshape((1,) * pad + x.shape)
+        x = x.expand(target_shape)
+    if y.shape != target_shape:
+        pad = len(target_shape) - len(y.shape)
+        if pad > 0:
+            y = y.reshape((1,) * pad + y.shape)
+        y = y.expand(target_shape)
+    return x, y
 
-# Step 42 - bind_binary_tensor_methods (not yet solved)
-# TODO: implement
+# Step 42 - bind_binary_tensor_methods
+def bind_binary_tensor_methods():
+    # TODO: attach broadcasting add/sub/mul/div methods onto the Tensor class
+    def add(self, x):
+        a, b = broadcasted(self, x)
+        return Add.apply(a,b)
+    def sub(self, x):
+        a, b = broadcasted(self, x)
+        return Sub.apply(a,b)
+    def mul(self, x):
+        a, b = broadcasted(self, x)
+        return Mul.apply(a,b)
+    def div(self, x):
+        return Div.apply(a,b)
+    
+    Tensor.add = Tensor.__add__ = add
+    Tensor.sub = Tensor.__sub__ = sub
+    Tensor.mul = Tensor.__mul__ = mul
+    Tensor.div = Tensor.__truediv__ = div
 
-# Step 43 - bind_movement_tensor_methods (not yet solved)
-# TODO: implement
+# Step 43 - bind_movement_tensor_methods
+def bind_movement_tensor_methods():
+    # TODO: return reshape/expand/permute methods that call function_apply on movement Functions
+    class Expand(Function):
+        forward = expand_function_forward
+        backward = expand_function_backward
+    perm_fwd, perm_bwd = permute_function_forward_backward()
+    class Permute(Function):
+        forward = perm_fwd 
+        backward = perm_bwd
+
+    return {
+        'reshape': lambda self, *args: Reshape.apply(self, shape = args[0] if len(args) == 1 else args),
+        'expand': lambda self, *args: Expand.apply(self, shape = args[0] if len(args) == 1 else args),
+        'permute': lambda self, *args: Permute.apply(self, order = args[0] if len(args) == 1 else args),
+    }
 
 # Step 44 - bind_reduce_tensor_methods (not yet solved)
 # TODO: implement
