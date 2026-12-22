@@ -616,6 +616,12 @@ def bind_movement_tensor_methods():
         'permute': lambda self, *args: Permute.apply(self, order = args[0] if len(args) == 1 else args),
     }
 
+    Tensor.reshape = methods['reshape']
+    Tensor.expand = methods['expand']
+    Tensor.permute = methods['permute']
+
+    return method
+
 # Step 44 - bind_reduce_tensor_methods (not yet solved)
 # TODO: implement
 
