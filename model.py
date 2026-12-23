@@ -622,8 +622,30 @@ def bind_movement_tensor_methods():
         'permute': lambda self, *args: Permute.apply(self, order = args[0] if len(args) == 1 else args),
     }
 
-# Step 44 - bind_reduce_tensor_methods (not yet solved)
-# TODO: implement
+# Step 44 - bind_reduce_tensor_methods
+def bind_reduce_tensor_methods():
+    # TODO: attach sum and max reduction methods to the Tensor class
+    def _reduce(self, op, axis=None, keepdim=False):
+        ndim = len(self.shape)
+
+        if axis is None:
+            axes = tuple(range(ndim))
+        elif isinstance(axis, int):
+            axes = (axis,)
+        else:
+            axes = tuple(axis)
+        
+        axes = tuple(a if a >= 0 else a + ndim for a in axes)
+
+        out = op.apply(self, axis=axes)
+
+        if not keepdim:
+            new_shape = tuple(s for i, s in enumerate(self.shape) if i not in axes)
+            out = Reshape.apply(out, shape=new_shape)
+        return out
+
+    Tensor.sum = lambda self, axis=None, keepdim=False: _reduce(self, Sum, axis, keepdim)
+    Tensor.max = lambda self, axis=None, keepdim=False: _reduce(self, Max, axis, keepdim)
 
 # Step 45 - tensor_mean (not yet solved)
 # TODO: implement
