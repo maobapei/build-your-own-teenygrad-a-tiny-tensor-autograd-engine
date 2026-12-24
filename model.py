@@ -647,8 +647,26 @@ def bind_reduce_tensor_methods():
     Tensor.sum = lambda self, axis=None, keepdim=False: _reduce(self, Sum, axis, keepdim)
     Tensor.max = lambda self, axis=None, keepdim=False: _reduce(self, Max, axis, keepdim)
 
-# Step 45 - tensor_mean (not yet solved)
-# TODO: implement
+# Step 45 - tensor_mean
+def tensor_mean(x, axis=None, keepdim=False):
+    # TODO: sum x over axis then divide by the number of reduced elements
+    # Đảm bảo Tensor đã được gắn sum/max và add/sub/mul/div
+    if not hasattr(Tensor, 'sum'):
+        bind_reduce_tensor_methods()
+    if not hasattr(Tensor, 'div'):
+        bind_binary_tensor_methods()
+    
+    out = x.sum(axis=axis, keepdim=keepdim)
+
+    if axis is None:
+        count = prod(x.shape)
+    else:
+        axes = (axis,) if isinstance(axis, int) else tuple(axis)
+        count = 1
+        for a in axes:
+            count *= x.shape[a]
+
+    return out/tensor_from_data(float(count))
 
 # Step 46 - tensor_transpose (not yet solved)
 # TODO: implement
