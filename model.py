@@ -674,14 +674,20 @@ def tensor_transpose(x, ax1=-2, ax2=-1):
     ndim = len(x.shape)
     if ax1<0:
         ax1 += ndim
-    elif ax2<0:
+    if ax2<0:
         ax2 += ndim
     order = list(range(ndim))
     order[ax1], order[ax2] = order[ax2], order[ax1]
     return x.permute(tuple(order))
 
-# Step 47 - tensor_matmul_2d (not yet solved)
-# TODO: implement
+# Step 47 - tensor_matmul_2d
+def tensor_matmul_2d(a, b):
+    # TODO: Compute a 2D matrix product using reshape, expand, mul, and sum.
+    m, k = a.shape
+    _, n = b.shape
+    a_3d = a.shape((m, k, 1)).expand((m, k, n))
+    b_3d = b.shape(1, k, n).expand((m, k, n))
+    return (a_3d * b_3d).sum(axis=1)
 
 # Step 48 - tensor_softmax (not yet solved)
 # TODO: implement
