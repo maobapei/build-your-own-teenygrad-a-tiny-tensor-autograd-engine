@@ -668,8 +668,17 @@ def tensor_mean(x, axis=None, keepdim=False):
 
     return out/tensor_from_data(float(count))
 
-# Step 46 - tensor_transpose (not yet solved)
-# TODO: implement
+# Step 46 - tensor_transpose
+def tensor_transpose(x, ax1=-2, ax2=-1):
+    # TODO: swap axes ax1 and ax2 of tensor x using a permutation
+    ndim = len(x.shape)
+    if ax1<0:
+        ax1 += ndim
+    elif ax2<0:
+        ax2 += ndim
+    order = list(range(ndim))
+    order[ax1], order[ax2] = order[ax2], order[ax1]
+    return x.permute(tuple(order))
 
 # Step 47 - tensor_matmul_2d (not yet solved)
 # TODO: implement
