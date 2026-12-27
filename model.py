@@ -683,10 +683,19 @@ def tensor_transpose(x, ax1=-2, ax2=-1):
 # Step 47 - tensor_matmul_2d
 def tensor_matmul_2d(a, b):
     # TODO: Compute a 2D matrix product using reshape, expand, mul, and sum.
+    # Đảm bảo Tensor đã có đủ reshape, expand, mul (*), sum
+    if not hasattr(Tensor, 'reshape') or not hasattr(Tensor, 'expand'):
+        methods = bind_movement_tensor_methods()
+        for name, fn in methods.items():
+            setattr(Tensor, name, fn)
+    if not hasattr(Tensor, 'mul'):
+        bind_binary_tensor_methods()
+    if not hasattr(Tensor, 'sum'):
+        bind_reduce_tensor_methods()
     m, k = a.shape
     _, n = b.shape
-    a_3d = a.shape((m, k, 1)).expand((m, k, n))
-    b_3d = b.shape(1, k, n).expand((m, k, n))
+    a_3d = a.reshape((m, k, 1)).expand((m, k, n))
+    b_3d = b.reshape(1, k, n).expand((m, k, n))
     return (a_3d * b_3d).sum(axis=1)
 
 # Step 48 - tensor_softmax (not yet solved)
