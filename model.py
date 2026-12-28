@@ -698,8 +698,21 @@ def tensor_matmul_2d(a, b):
     b_3d = b.reshape(1, k, n).expand((m, k, n))
     return (a_3d * b_3d).sum(axis=1)
 
-# Step 48 - tensor_softmax (not yet solved)
-# TODO: implement
+# Step 48 - tensor_softmax
+def tensor_softmax(x, axis=-1):
+    # TODO: turn logits into a probability distribution along the given axis
+    # Đảm bảo Tensor đã gắn đủ các method reduce, binary, unary
+    if not hasattr(Tensor, 'max') or not hasattr(Tensor, 'sum'):
+        bind_reduce_tensor_methods()
+    if not hasattr(Tensor, 'sub') or not hasattr(Tensor, 'div'):
+        bind_binary_tensor_methods()
+    if not hasattr(Tensor, 'exp'):
+        for name, fn in bind_unary_tensor_methods().items():
+            setattr(Tensor, name, fn)
+    m = x.max(axis=axis, keepdim = True)
+    e = (x-m).exp()
+    s = e.sum(axis=axis, keepdim = True)
+    return e/s
 
 # Step 49 - tensor_log_softmax (not yet solved)
 # TODO: implement
