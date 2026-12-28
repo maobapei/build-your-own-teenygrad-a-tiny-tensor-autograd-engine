@@ -730,8 +730,23 @@ def tensor_log_softmax(x, axis=-1):
     res = shifted - log_sum_exp
     return Tensor(LazyBuffer(res.numpy().astype(np.float64)), requires_grad=res.requires_grad, _ctx=res._ctx)
 
-# Step 50 - sparse_categorical_cross_entropy (not yet solved)
-# TODO: implement
+# Step 50 - sparse_categorical_cross_entropy
+def sparse_categorical_cross_entropy(logits, labels):
+    # TODO: mean negative log-probability of the correct class for each sample
+    if not isinstance(logits, Tensor):
+        logits = tensor_from_data(logits)
+    # Biến điểm thô thành bảng logit xác suất cho từng hàng
+    log_probs = tensor_log_softmax(logits, axis = -1).numpy()
+    # Đảm bảo tờ đáp án (labels) là mảng số nguyên để dùng làm chỉ số cột
+    labels_arr = np.asarray(labels, dtype=np.int64)
+    # Đếm xem có tổng cộng bao nhiêu mẫu (số hàng) trong lô dữ liệu này
+    n = log_probs.shape[0]
+    # Với từng hàng từ 0 đến n-1, nhặt đúng giá trị nằm ở cột đáp án đúng tương ứng (bỏ qua các cột sai)
+    correct_log_probs = log_probs[np.arange(n), labels_arr]
+    # Tính trung bình các số vừa nhặt, sau đó thêm dấu '-' để đổi từ số âm thành điểm phạt (loss) dương
+    loss_val = float(-np.mean(correct_log_probs))
+
+    return tensor_from_data(loss_val)
 
 # Step 51 - Linear (not yet solved)
 # TODO: implement
