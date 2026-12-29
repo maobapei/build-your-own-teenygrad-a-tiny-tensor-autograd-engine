@@ -813,8 +813,13 @@ class MLP:
         #    (Dùng dấu + để nối 2 list trả về từ .parameters() của mỗi lớp)
         return self.l1.parameters() + self.l2.parameters()
 
-# Step 53 - sgd_step (not yet solved)
-# TODO: implement
+# Step 53 - sgd_step
+def sgd_step(parameters, learning_rate):
+    # TODO: Update each parameter in place by subtracting lr times its gradient.
+    for p in parameters:
+        if p is None:
+            continue
+        p.data = LazyBuffer(p.data._np  - learning_rate * p.grad.data._np)
 
 # Step 54 - zero_grad (not yet solved)
 # TODO: implement
