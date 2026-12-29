@@ -778,8 +778,40 @@ class Linear:
         # 6. Trả về một list chứa các Tensor tham số có thể huấn luyện của tầng này
         return [self.weight, self.bias]
 
-# Step 52 - MLP (not yet solved)
-# TODO: implement
+# Step 52 - MLP
+class MLP:
+    """Two-layer MLP: Linear -> relu -> Linear."""
+    def __init__(self, in_features, hidden, out_features, seed=None):
+        # TODO: build two Linear layers (in->hidden, hidden->out)
+        # 1. Tạo lớp Linear thứ nhất (self.l1) chuyển từ in_features -> hidden
+        #    Gợi ý: truyền seed nếu có (vd: seed=seed)
+        self.l1 = Linear(in_features, hidden, seed=seed)
+        
+        # 2. Tạo lớp Linear thứ hai (self.l2) chuyển từ hidden -> out_features
+        #    Lưu ý: nếu seed is not None thì nên đổi seed (vd: seed + 1)
+        #    để 2 lớp không bị khởi tạo giống hệt nhau nếu cùng kích thước
+        self.l2 = Linear(hidden, out_features, seed=None if seed is None else seed+1)
+
+    def __call__(self, x):
+        # TODO: apply first layer, relu, then second layer
+        # 3. Kiểm tra nếu x chưa phải là Tensor (dùng isinstance(x, Tensor))
+        #    thì bọc x vào Tensor bằng hàm tensor_from_data(x) (Step 35)
+        if not isinstance(x, Tensor):
+            x = tensor_from_data(x)
+        # 4. Lấy hàm 'relu' từ bind_unary_tensor_methods() (Step 40)
+        #    Gợi ý: bind_unary_tensor_methods() trả về 1 dictionary, lấy key 'relu'
+        relu_fn = bind_unary_tensor_methods()['relu']
+        
+        # 5. Chạy luồng dữ liệu đi xuôi (Forward pass):
+        #    Đưa x qua self.l1 -> đưa kết quả qua relu_fn(...) -> đưa tiếp qua self.l2
+        h = relu_fn(self.l1(x))
+        return self.l2(h)
+
+    def parameters(self):
+        # TODO: return combined parameter list of both layers
+        # 6. Gom danh sách tham số của CẢ HAI lớp self.l1 và self.l2 thành 1 list duy nhất
+        #    (Dùng dấu + để nối 2 list trả về từ .parameters() của mỗi lớp)
+        return self.l1.parameters() + self.l2.parameters()
 
 # Step 53 - sgd_step (not yet solved)
 # TODO: implement
