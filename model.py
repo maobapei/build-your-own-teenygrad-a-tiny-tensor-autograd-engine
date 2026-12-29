@@ -748,8 +748,35 @@ def sparse_categorical_cross_entropy(logits, labels):
 
     return tensor_from_data(loss_val)
 
-# Step 51 - Linear (not yet solved)
-# TODO: implement
+# Step 51 - Linear
+class Linear:
+    # TODO: build randn weight [in,out] and bias [out], call computes x @ W + b
+    def __init__(self, in_features, out_features, seed=None):
+        # 1. Nếu có truyền seed (seed is not None), tạo bộ sinh số ngẫu nhiên (hoặc set seed)
+        #    để đảm bảo kết quả khởi tạo lặp lại được khi chạy test
+        rng = np.random.default_rng(seed)
+        
+        # 2. Tạo mảng dữ liệu trọng số (w_data) theo phân phối chuẩn (randn)
+        #    Shape cần có: (in_features, out_features) 
+        w_data = rng.standard_normal((in_features, out_features))
+        
+        # 3. Tạo mảng dữ liệu bias (b_data) theo phân phối chuẩn (randn)
+        #    Shape cần có: (out_features,)
+        b_data = rng.standard_normal((out_features,))
+        
+        # 4. Bọc w_data và b_data vào trong class Tensor(...)
+        #    Quan trọng: nhớ bật requires_grad=True cho cả hai
+        self.weight = Tensor(w_data, requires_grad = True)
+        self.bias = Tensor(b_data, requires_grad = True)
+
+    def __call__(self, x):
+        # 5. Nhân ma trận giữa đầu vào x và self.weight bằng hàm có sẵn: tensor_matmul_2d(...)
+        #    Sau đó cộng thêm self.bias
+        return tensor_matmul_2d(x, self.weight) + self.bias
+
+    def parameters(self):
+        # 6. Trả về một list chứa các Tensor tham số có thể huấn luyện của tầng này
+        return [self.weight, self.bias]
 
 # Step 52 - MLP (not yet solved)
 # TODO: implement
