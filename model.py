@@ -856,8 +856,17 @@ def make_toy_digit_dataset(num_samples, seed=0):
     # Trả về cặp (bảng đề bài X, tờ đáp án y)
     return X, y
 
-# Step 56 - accuracy (not yet solved)
-# TODO: implement
+# Step 56 - accuracy
+def accuracy(logits, labels):
+    # TODO: fraction of rows whose argmax over the class axis equals the label
+    # 1. Nếu logits là Tensor thì lấy mảng NumPy (logits.data._np), ngược lại chuyển sang np.asarray(logits)
+    arr = logits.data._np if isinstance(logits, Tensor) else np.asarray(logits)
+
+    # 2. Tìm chỉ số lớp có điểm cao nhất trên từng hàng (axis=1)
+    preds = np.argmax(arr, axis=1)
+
+    # 3. So sánh preds == labels, lấy trung bình rồi ép kiểu float(...)
+    return float(np.mean(preds == np.asarray(labels)))
 
 # Step 57 - train_mlp (not yet solved)
 # TODO: implement
