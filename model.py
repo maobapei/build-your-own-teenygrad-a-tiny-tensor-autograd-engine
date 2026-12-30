@@ -362,6 +362,7 @@ class Sum(Function):
 def backward(self, grad_output):
     # TODO: broadcast the summed gradient back to the original input shape
     return grad_output.expand(self.input_shape)
+Sum.backward = backward
 
 # Step 28 - max_function_forward
 class Max(Function):
@@ -869,38 +870,21 @@ def accuracy(logits, labels):
 
 # Step 57 - train_mlp
 def train_mlp(X, y, epochs=50, learning_rate=0.1, hidden=16, seed=0):
-    # TODO: build an MLP for X, y and run gradient descent, returning (model, loss_history)
-    # 1. Chuyển X thành Tensor không cần đạo hàm bằng tensor_from_data(...)
     X_arr = np.asarray(X, dtype=np.float32)
     y_arr = np.asarray(y, dtype=np.int64)
-    X_t = tensor_from_data(X_arr, requires_grad = False)
+    X_t = tensor_from_data(X_arr, requires_grad=False)
 
-    # 2. Tự suy ra số chiều đầu vào (từ X.shape) và số lớp đầu ra (từ max của y + 1)
-    in_features = X_arr.shape[1]
-    out_features = int(max(y_arr)) + 1
-
-    # 3. Khởi tạo MLP(in_features, hidden, out_features, seed=seed)
-    #    và lấy params = model.parameters()
-    model = MLP(in_features, hidden, out_features, seed=seed)
+    model = MLP(X_arr.shape[1], hidden, int(np.max(y_arr)) + 1, seed=seed)
     params = model.parameters()
-
-    # 4. Tạo list rỗng để ghi lại loss qua từng epoch
     losses = []
 
     for _ in range(epochs):
-        # 5a. Làm sạch gradient cũ bằng zero_grad(...)
         zero_grad(params)
-        # 5b. Chạy forward: tính logits = model(X_t)
         logits = model(X_t)
-        # 5c. Tính loss bằng sparse_categorical_cross_entropy(logits, y)
         loss = sparse_categorical_cross_entropy(logits, y_arr)
-        # 5d. Ghi lại giá trị scalar loss dạng Python float vào losses
         losses.append(float(loss.lazydata._np.item()))
-        # 5e. Lan truyền ngược: loss.backward()
-        backward(loss, tensor_from_data(np.ones_like(loss.lazydata._np)))
-        # 5f. Cập nhật trọng số: sgd_step(params, learning_rate)
+        tensor_backward(loss)
         sgd_step(params, learning_rate)
-        
 
     return model, losses
 
