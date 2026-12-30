@@ -716,7 +716,6 @@ def tensor_softmax(x, axis=-1):
 
 # Step 49 - tensor_log_softmax
 def tensor_log_softmax(x, axis=-1):
-    # TODO: compute the log of the softmax of x along axis, numerically stable
     if not hasattr(Tensor, 'max') or not hasattr(Tensor, 'sum'):
         bind_reduce_tensor_methods()
     if not hasattr(Tensor, 'sub'):
@@ -724,9 +723,9 @@ def tensor_log_softmax(x, axis=-1):
     if not hasattr(Tensor, 'exp') or not hasattr(Tensor, 'log'):
         for name, fn in bind_unary_tensor_methods().items():
             setattr(Tensor, name, fn)
-    m = x.max(axis=axis, keepdim = True)
+    m = x.max(axis=axis, keepdim=True)
     shifted = x - m
-    log_sum_exp = shifted.exp().sum(axis=axis, keepdim = True).log()
+    log_sum_exp = shifted.exp().sum(axis=axis, keepdim=True).log()
     res = shifted - log_sum_exp
     return Tensor(LazyBuffer(res.numpy().astype(np.float64)), requires_grad=res.requires_grad, _ctx=res._ctx)
 
@@ -868,8 +867,42 @@ def accuracy(logits, labels):
     # 3. So sánh preds == labels, lấy trung bình rồi ép kiểu float(...)
     return float(np.mean(preds == np.asarray(labels)))
 
-# Step 57 - train_mlp (not yet solved)
-# TODO: implement
+# Step 57 - train_mlp
+def train_mlp(X, y, epochs=50, learning_rate=0.1, hidden=16, seed=0):
+    # TODO: build an MLP for X, y and run gradient descent, returning (model, loss_history)
+    # 1. Chuyển X thành Tensor không cần đạo hàm bằng tensor_from_data(...)
+    X_arr = np.asarray(X, dtype=np.float32)
+    y_arr = np.asarray(y, dtype=np.int64)
+    X_t = tensor_from_data(X_arr, requires_grad = False)
+
+    # 2. Tự suy ra số chiều đầu vào (từ X.shape) và số lớp đầu ra (từ max của y + 1)
+    in_features = X_arr.shape[1]
+    out_features = int(max(y_arr)) + 1
+
+    # 3. Khởi tạo MLP(in_features, hidden, out_features, seed=seed)
+    #    và lấy params = model.parameters()
+    model = MLP(in_features, hidden, out_features, seed=seed)
+    params = model.parameters()
+
+    # 4. Tạo list rỗng để ghi lại loss qua từng epoch
+    losses = []
+
+    for _ in range(epochs):
+        # 5a. Làm sạch gradient cũ bằng zero_grad(...)
+        zero_grad(params)
+        # 5b. Chạy forward: tính logits = model(X_t)
+        logits = model(X_t)
+        # 5c. Tính loss bằng sparse_categorical_cross_entropy(logits, y)
+        loss = sparse_categorical_cross_entropy(logits, y_arr)
+        # 5d. Ghi lại giá trị scalar loss dạng Python float vào losses
+        losses.append(float(loss.lazydata._np.item()))
+        # 5e. Lan truyền ngược: loss.backward()
+        backward(loss, tensor_from_data(np.ones_like(loss.lazydata._np)))
+        # 5f. Cập nhật trọng số: sgd_step(params, learning_rate)
+        sgd_step(params, learning_rate)
+        
+
+    return model, losses
 
 # Step 58 - evaluate_mlp (not yet solved)
 # TODO: implement
