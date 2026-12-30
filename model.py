@@ -827,8 +827,34 @@ def zero_grad(parameters):
     for p in parameters:
         p.grad = None
 
-# Step 55 - make_toy_digit_dataset (not yet solved)
-# TODO: implement
+# Step 55 - make_toy_digit_dataset
+def make_toy_digit_dataset(num_samples, seed=0):
+    # TODO: build N noisy samples around three flattened 3x3 digit prototypes
+    # Tạo ra 3 "khuôn mẫu gốc" sạch sẽ (chỉ gồm 0 và 1), mỗi khuôn là 1 bức ảnh 3x3 duỗi thành 9 số
+    prototypes = np.array([
+        [0, 1, 0, 1, 0, 1, 0, 1, 0],  # Khuôn mẫu của lớp 0
+        [1, 1, 1, 0, 1, 0, 1, 1, 1],  # Khuôn mẫu của lớp 1
+        [1, 0, 1, 1, 1, 1, 1, 0, 1],  # Khuôn mẫu của lớp 2
+    ], dtype=np.float32)              # Lưu dạng số thực 32-bit cho đúng chuẩn của engine
+
+    # Khởi tạo bộ máy bốc thăm ngẫu nhiên có gắn mã số cố định (seed)
+    # để mỗi lần chạy lại code đều ra đúng cùng một bộ đề bài giống hệt nhau
+    rng = np.random.RandomState(seed)
+
+    # Bốc ngẫu nhiên num_samples con số nguyên trong khoảng {0, 1, 2} (cận trên 3 không được lấy)
+    # Đây chính là "tờ đáp án" (nhãn y), ép về kiểu số nguyên 64-bit
+    y = rng.randint(0, 3, size=num_samples).astype(np.int64)
+
+    # Sinh một bảng nhiễu ngẫu nhiên có num_samples hàng, mỗi hàng 9 số
+    # Nhân với 0.1 để nhiễu chỉ làm lệch nhẹ giá trị gốc khoảng ±0.1 (tránh làm hỏng hình dạng số)
+    noise = 0.1 * rng.randn(num_samples, 9)
+
+    # prototypes[y]: với từng đáp án trong y, tự động bốc đúng khuôn mẫu gốc tương ứng ra xếp thành bảng (num_samples, 9)
+    # + noise: cộng thêm nhiễu vào từng ô để tạo thành ảnh giả lập bị mờ nhẹ, rồi ép về float32
+    X = (prototypes[y] + noise).astype(np.float32)
+
+    # Trả về cặp (bảng đề bài X, tờ đáp án y)
+    return X, y
 
 # Step 56 - accuracy (not yet solved)
 # TODO: implement
